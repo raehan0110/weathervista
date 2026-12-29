@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react';
 import './style.css';
 
@@ -13,7 +14,9 @@ const formatDay = (date, index) => {
 };
 
 const formatCityTime = (timestamp, timezone) => {
-  return new Date((timestamp + timezone) * 1000).toISOString().slice(11, 16);
+  return new Date((timestamp + timezone) * 1000)
+    .toISOString()
+    .slice(11, 16);
 };
 
 export default function App() {
@@ -47,7 +50,27 @@ export default function App() {
         throw new Error(data.error || 'Unable to load weather.');
       }
 
-      setWeather(data);
+      // Convert country code into its full country name
+      const countryNames = new Intl.DisplayNames(['en'], {
+        type: 'region',
+      });
+
+      const countryName = countryNames.of(location.country);
+
+      // Preserve the selected city instead of displaying
+      // the nearby locality returned by OpenWeather
+      setWeather({
+        ...data,
+        location: {
+          ...data.location,
+          name: location.name,
+          country: [
+            location.state,
+            countryName,
+          ].filter(Boolean).join(', '),
+        },
+      });
+
     } catch (err) {
       setError(err.message || 'Something went wrong.');
     } finally {
@@ -68,8 +91,11 @@ export default function App() {
         }
 
         await loadWeather(data.results[0]);
+
       } catch (err) {
-        setError('Unable to load weather. Please try searching for a city.');
+        setError(
+          'Unable to load weather. Please try searching for a city.'
+        );
         setLoading(false);
       }
     };
@@ -105,6 +131,7 @@ export default function App() {
           setSuggestions(data.results || []);
           setShowSuggestions(true);
         }
+
       } catch (err) {
         if (!cancelled) {
           setSuggestions([]);
@@ -141,6 +168,7 @@ export default function App() {
 
   return (
     <div className="app">
+
       {/* Navigation */}
       <header className="navbar">
         <div className="brand">
@@ -154,6 +182,7 @@ export default function App() {
       </header>
 
       <main className="main-content">
+
         {/* Welcome and search */}
         <section className="welcome">
           <div>
@@ -195,8 +224,11 @@ export default function App() {
 
             {showSuggestions && query.trim().length >= 2 && (
               <div className="suggestions">
+
                 {searching && (
-                  <div className="suggestion-message">Searching cities...</div>
+                  <div className="suggestion-message">
+                    Searching cities...
+                  </div>
                 )}
 
                 {!searching && suggestions.length === 0 && (
@@ -215,6 +247,7 @@ export default function App() {
                     >
                       <span className="suggestion-location">
                         <strong>{location.name}</strong>
+
                         <small>
                           {[location.state, location.country]
                             .filter(Boolean)
@@ -225,6 +258,7 @@ export default function App() {
                       <span className="suggestion-arrow">→</span>
                     </button>
                   ))}
+
               </div>
             )}
           </div>
@@ -248,20 +282,27 @@ export default function App() {
         {/* Weather dashboard */}
         {weather && current && !loading && (
           <>
+
             {/* Main weather card */}
             <section className="weather-hero">
               <div className="hero-left">
-                <div className="location-label">CURRENT LOCATION</div>
+                <div className="location-label">
+                  CURRENT LOCATION
+                </div>
 
                 <h2>{weather.location.name}</h2>
 
-                <p className="country">{weather.location.country}</p>
+                <p className="country">
+                  {weather.location.country}
+                </p>
 
                 <div className="temperature">
                   {Math.round(current.temperature)}°<span>C</span>
                 </div>
 
-                <p className="condition">{current.description}</p>
+                <p className="condition">
+                  {current.description}
+                </p>
 
                 <p className="feels">
                   Feels like {Math.round(current.feelsLike)}°C
@@ -295,16 +336,17 @@ export default function App() {
                   <h3>Weather conditions</h3>
                 </div>
 
-                <span className="live-indicator">● LIVE DATA</span>
+                <span className="live-indicator">
+                  ● LIVE DATA
+                </span>
               </div>
 
               <div className="details-grid">
+
                 <div className="detail-card">
                   <span className="detail-icon">💧</span>
                   <p>Humidity</p>
-
                   <h3>{current.humidity}%</h3>
-
                   <small>Relative humidity</small>
                 </div>
 
@@ -322,11 +364,10 @@ export default function App() {
                 <div className="detail-card">
                   <span className="detail-icon">🌡️</span>
                   <p>Feels like</p>
-
                   <h3>{Math.round(current.feelsLike)}°C</h3>
-
                   <small>Perceived temperature</small>
                 </div>
+
               </div>
             </section>
 
@@ -342,7 +383,9 @@ export default function App() {
               <div className="forecast-grid">
                 {daily.map((day, index) => (
                   <div className="forecast-card" key={day.date}>
-                    <p className="forecast-day">{formatDay(day.date, index)}</p>
+                    <p className="forecast-day">
+                      {formatDay(day.date, index)}
+                    </p>
 
                     <img
                       src={getWeatherIcon(day.icon)}
@@ -350,20 +393,26 @@ export default function App() {
                       className="forecast-icon"
                     />
 
-                    <p className="forecast-condition">{day.description}</p>
+                    <p className="forecast-condition">
+                      {day.description}
+                    </p>
 
                     <div className="forecast-temp">
                       <strong>{day.temp_max}°</strong>
                       <span>{day.temp_min}°</span>
                     </div>
 
-                    <small>☔ {day.precipitationProbability}%</small>
+                    <small>
+                      ☔ {day.precipitationProbability}%
+                    </small>
                   </div>
                 ))}
               </div>
             </section>
+
           </>
         )}
+
       </main>
 
       {/* Developer attribution */}
@@ -377,14 +426,20 @@ export default function App() {
 
         <div className="footer-credit">
           <p>
-            Designed & Developed by <strong>Mohammed Rihan</strong>
+            Designed & Developed by{' '}
+            <strong>Mohammed Rihan</strong>
           </p>
 
-          <span>Built with React.js · Powered by OpenWeather API</span>
+          <span>
+            Built with React.js · Powered by OpenWeather API
+          </span>
         </div>
 
-        <p className="copyright">© 2026 WeatherVista</p>
+        <p className="copyright">
+          © 2026 WeatherVista
+        </p>
       </footer>
+
     </div>
   );
 }
